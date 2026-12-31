@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The shared tests, run against the Mac's own ssh, terminal and Keychain. The Windows ones are in tests/. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>Porthole.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\src\Rfb\**\*.cs;..\..\src\Data\**\*.cs;..\Platform\**\*.cs" LinkBase="Shared" />
+    <Compile Remove="..\..\src\Rfb\PseudoConsole.cs;..\..\src\Data\Secrets.cs" />
+    <Compile Include="..\..\tests\Program.cs;..\..\tests\AppleTests.cs;..\..\tests\SshTests.cs;..\..\tests\FtpTests.cs;..\..\tests\TerminalTests.cs;..\..\tests\Bench.cs;..\..\tests\TestServer.cs;..\..\tests\TestSshServer.cs" LinkBase="Tests" />
+  </ItemGroup>
+</Project>

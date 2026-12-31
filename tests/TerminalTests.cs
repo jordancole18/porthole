@@ -142,8 +142,10 @@ public static class TerminalTests
             catch (SshAuthException) { }
             ssh.NewKey();
             using (var tunnel = Tunnel("secret")) tunnel.OpenTerminal(80, 24).Dispose(); // a changed key, accepted
+#if WINDOWS
             foreach (var arg in new[] { "a b", "a\"b", "c:\\x y\\", "\\\\\"", "" })
                 if (PseudoConsole.Quote(arg).Length < 2) throw new Exception("quoting");
+#endif
         }
         finally { try { Directory.Delete(folder, true); } catch (IOException) { } }
 

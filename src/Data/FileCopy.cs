@@ -7,6 +7,8 @@ namespace Porthole.Data;
 /// <summary>Copies files and folders to and from the remote computer. Never replaces anything.</summary>
 public static class FileCopy
 {
+    private static readonly char Slash = Path.DirectorySeparatorChar;
+
     /// <summary>Folder used when the Mac won't let SSH write to its desktop.</summary>
     public const string Fallback = "Porthole";
 
@@ -48,13 +50,13 @@ public static class FileCopy
     {
         foreach (string path in paths)
         {
-            string target = Free(RemotePath.Join(folder, Path.GetFileName(path.TrimEnd('\\'))), Directory.Exists(path), sftp.Exists, '/');
+            string target = Free(RemotePath.Join(folder, Path.GetFileName(path.TrimEnd(Slash))), Directory.Exists(path), sftp.Exists, '/');
             if (!Directory.Exists(path)) { Send(new FileInfo(path), target); continue; }
             sftp.MakeFolder(target);
             foreach (var entry in Walk(new DirectoryInfo(path)))
             {
                 cancel.ThrowIfCancellationRequested();
-                string to = target + "/" + Path.GetRelativePath(path, entry.FullName).Replace('\\', '/');
+                string to = target + "/" + Path.GetRelativePath(path, entry.FullName).Replace(Slash, '/');
                 if (entry is DirectoryInfo) sftp.MakeFolder(to);
                 else Send((FileInfo)entry, to);
             }
@@ -91,7 +93,7 @@ public static class FileCopy
             var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var f in files)
             {
-                string local = Path.Combine(parent, Free(SafeName(f.Name), f.IsFolder, used.Contains, '\\'));
+                string local = Path.Combine(parent, Free(SafeName(f.Name), f.IsFolder, used.Contains, Slash));
                 used.Add(Path.GetFileName(local));
                 if (f.IsFolder && f.IsLink && parent.Length > 0) continue; // could loop
                 all.Add((f, local));
@@ -109,10 +111,10 @@ public static class FileCopy
         foreach (var (file, local) in files)
         {
             cancel.ThrowIfCancellationRequested();
-            int slash = local.IndexOf('\\');
+            int slash = local.IndexOf(Slash);
             string top = slash < 0 ? local : local[..slash];
             if (!renamed.TryGetValue(top, out string? root))
-                renamed[top] = root = Free(Path.Combine(folder, top), file.IsFolder, p => File.Exists(p) || Directory.Exists(p), '\\');
+                renamed[top] = root = Free(Path.Combine(folder, top), file.IsFolder, p => File.Exists(p) || Directory.Exists(p), Slash);
             string to = root + (slash < 0 ? "" : local[slash..]);
             if (file.IsFolder) { Directory.CreateDirectory(to); continue; }
             bool done = false;
@@ -157,7 +159,7 @@ public static class FileCopy
     }
 
     /// <summary>
-    /// A remote file name made safe for Windows. Names come from the other computer, so this is also
+    /// A remote file name made safe to use here. Names come from the other computer, so this is also
     /// what stops one like "..\..\x" from landing outside the chosen folder.
     /// </summary>
     public static string SafeName(string name)

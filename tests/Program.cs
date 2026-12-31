@@ -15,13 +15,17 @@ public static class Program
     {
         if (SshTunnel.AnswerIfAsked(args, out int code)) return code;
         if (args is ["ssh", ..]) return SshTests.Run();
+#if WINDOWS
         if (args is ["ways", ..]) return WaysTest.Run();
+#endif
         if (args is ["terminal", ..]) return TerminalTests.Run();
         if (args is ["ftp", ..]) return FtpTests.Run();
+#if WINDOWS
         if (args is ["files", ..]) return FileTests.Run();
         if (args is ["tour", var folder]) return Tour.Run(folder);
         if (args is ["serve", ..]) return Demo.Serve();
         if (args is ["window", ..]) return WindowTest.Run();
+#endif
         if (args is ["bench", ..]) return Bench.Run();
 
         Test("VNC DES matches the published vncpasswd vector", () =>

@@ -24,7 +24,7 @@ public sealed class TestSshServer : IDisposable
     /// <summary>Answers what's typed in a terminal; called with "" when it opens. Null ends the session.</summary>
     public Func<string, string?>? OnShell;
     public string Size = "";
-    public const string SftpServer = @"C:\Program Files\Git\usr\lib\ssh\sftp-server.exe";
+    public static readonly string SftpServer = OperatingSystem.IsWindows() ? @"C:\Program Files\Git\usr\lib\ssh\sftp-server.exe" : "/usr/libexec/sftp-server";
     public int Logins, Attempts;
     public Exception? Error;
     private readonly TcpListener _listener = new(IPAddress.Loopback, 0);

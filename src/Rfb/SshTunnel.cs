@@ -11,7 +11,7 @@ public sealed class SshAuthException(string message) : Exception(message);
 
 /// <summary>
 /// Carries the VNC connection, or file transfers (SFTP) when there is no VNC port, inside SSH,
-/// using the OpenSSH client that comes with Windows.
+/// using the OpenSSH client that comes with Windows and macOS.
 /// "ssh -W" joins its own input and output to the VNC port as seen from the remote computer, so no
 /// port is opened on this PC. When ssh has a question (password, unknown computer) it runs this
 /// program again, see <see cref="AnswerIfAsked"/>, which passes the question back here over a pipe.
@@ -21,7 +21,7 @@ public sealed class SshTunnel(string host, int sshPort, int? vncPort, string kno
     private const string PipeVariable = "PORTHOLE_ASKPASS";
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
 
-    private readonly string _pipe = "porthole-" + Guid.NewGuid().ToString("N");
+    private readonly string _pipe = "porthole-" + Guid.NewGuid().ToString("N")[..20]; // macOS allows only short names
     private readonly CancellationTokenSource _stop = new();
     private readonly StringBuilder _errors = new();
     private readonly object _lock = new();
@@ -83,9 +83,11 @@ public sealed class SshTunnel(string host, int sshPort, int? vncPort, string kno
 
     private string Prepare()
     {
-        string ssh = Path.Combine(Environment.SystemDirectory, "OpenSSH", "ssh.exe");
+        bool windows = OperatingSystem.IsWindows();
+        string ssh = windows ? Path.Combine(Environment.SystemDirectory, "OpenSSH", "ssh.exe") : "/usr/bin/ssh";
         if (!File.Exists(ssh))
-            throw new RfbException("Windows' SSH client isn't installed. Add \"OpenSSH Client\" in Settings > System > Optional features.");
+            throw new RfbException(windows ? "Windows' SSH client isn't installed. Add \"OpenSSH Client\" in Settings > System > Optional features."
+                : "This computer's SSH client (/usr/bin/ssh) is missing.");
         if (host.StartsWith('-')) throw new RfbException($"{host} isn't a valid address.");
         _user = (GetLogin(false) ?? throw new OperationCanceledException()).Username;
         Directory.CreateDirectory(Path.GetDirectoryName(knownHosts)!);
@@ -188,7 +190,7 @@ public sealed class SshTunnel(string host, int sshPort, int? vncPort, string kno
         string[] options =
         [
             "StrictHostKeyChecking=ask", $"HostKeyAlias={HostKeyName}", "HashKnownHosts=no", "UpdateHostKeys=no",
-            $"UserKnownHostsFile=\"{knownHosts.Replace('\\', '/').Replace("%", "%%")}\"", "GlobalKnownHostsFile=none",
+            $"UserKnownHostsFile=\"{knownHosts.Replace(Path.DirectorySeparatorChar, '/').Replace("%", "%%")}\"", "GlobalKnownHostsFile=none",
             "PreferredAuthentications=publickey,password,keyboard-interactive", "NumberOfPasswordPrompts=1",
             "ConnectTimeout=10", "ServerAliveInterval=15", "ServerAliveCountMax=3",
             "Ciphers=^aes128-gcm@openssh.com", // the fastest on nearly every PC and Mac

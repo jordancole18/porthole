@@ -3,7 +3,7 @@ name: Build
 # Every push is built, tested and packaged. Pushing a tag such as v1.2.0 also publishes a release.
 on:
   push:
-    branches: [main]
+    branches: ['**']
     tags: ['v*']
   pull_request:
 
@@ -34,6 +34,28 @@ jobs:
           [ "$suite" = ftp ] && times=5   # these two depend on timing, so once proves little
           [ -z "$suite" ] && times=3
           for i in $(seq $times); do tests/bin/Release/net8.0-windows/Porthole.Tests.exe $suite || exit 1; done
+
+  test-mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    name: test ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet build mac/tests -c Release
+      - name: Test
+        run: |
+          # Macs only answer on 127.0.0.1 until told otherwise, and the scan test uses a few more.
+          for i in 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90; do sudo ifconfig lo0 alias 127.0.0.$i up; done
+          failed=0
+          for suite in "" ssh terminal ftp; do echo "== $suite"; mac/tests/bin/Release/net8.0/Porthole.Mac.Tests $suite || failed=1; done
+          exit $failed
 
   windows:
     runs-on: windows-latest

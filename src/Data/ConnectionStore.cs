@@ -1,11 +1,9 @@
 using System.IO;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 
 namespace Porthole.Data;
 
-/// <summary>Saved connections, kept in %APPDATA%\Porthole\connections.json.</summary>
+/// <summary>Saved connections, kept in connections.json in the app's own folder.</summary>
 public sealed class ConnectionStore
 {
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
@@ -66,21 +64,8 @@ public sealed class ConnectionStore
         Changed?.Invoke();
     }
 
-    public static string Protect(string password) => password.Length == 0 ? "" :
-        Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(password), null, DataProtectionScope.CurrentUser));
+    public static string Protect(string password) => password.Length == 0 ? "" : Secrets.Protect(password);
 
-    /// <summary>Returns "" if the password can't be decrypted, e.g. the file came from another PC.</summary>
-    public static string Unprotect(string encrypted)
-    {
-        if (encrypted.Length == 0) return "";
-        try
-        {
-            return Encoding.UTF8.GetString(ProtectedData.Unprotect(
-                Convert.FromBase64String(encrypted), null, DataProtectionScope.CurrentUser));
-        }
-        catch (Exception e) when (e is CryptographicException or FormatException)
-        {
-            return "";
-        }
-    }
+    /// <summary>Returns "" if the password can't be decrypted, e.g. the file came from another computer.</summary>
+    public static string Unprotect(string encrypted) => encrypted.Length == 0 ? "" : Secrets.Unprotect(encrypted);
 }
