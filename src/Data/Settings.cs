@@ -11,7 +11,7 @@ public sealed class Settings
     /// <summary>Scan the local network when Porthole opens.</summary>
     public bool AutoScan { get; set; } = true;
 
-    /// <summary>"light", "dark", or "" to match Windows.</summary>
+    /// <summary>"light", "dark", or "" to match the system.</summary>
     public string Theme { get; set; } = "";
 
     public static string DefaultFolder => Environment.GetEnvironmentVariable("PORTHOLE_DATA")

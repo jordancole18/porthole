@@ -57,7 +57,11 @@ jobs:
           for suite in "" ssh terminal ftp; do echo "== $suite"; mac/tests/bin/Release/net8.0/Porthole.Mac.Tests $suite || failed=1; done
           exit $failed
       - name: Window tests
-        run: dotnet run --project mac/uitests -c Release -- "$RUNNER_TEMP/pictures"
+        timeout-minutes: 5
+        run: |
+          # The tests above made the key, and macOS would ask someone whether another program may use it.
+          security delete-generic-password -s Porthole > /dev/null
+          dotnet run --project mac/uitests -c Release -- "$RUNNER_TEMP/pictures"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

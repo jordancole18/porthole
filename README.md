@@ -2,10 +2,10 @@
 
 A small remote desktop viewer (VNC), SSH terminal and SFTP/FTP client for Windows and Mac. Free, no accounts, no packages to install.
 
-- Save connections and sign in automatically, with passwords encrypted for your Windows account
+- Save connections and sign in automatically, with passwords encrypted for your Windows or Mac account
 - One entry per computer, with a button for each way to connect: Screen, Terminal, Files, FTP
 - Scan your network for VNC, SSH and FTP servers when it opens, and save one with a click on its star
-- Fit to window, actual size and full screen (F11)
+- Fit to window, actual size and full screen
 - Encrypt the whole session with SSH
 - Copy files both ways by dragging them
 - Optional clipboard sharing, view-only mode, Ctrl+Alt+Del and other key combos
@@ -21,10 +21,14 @@ A small remote desktop viewer (VNC), SSH terminal and SFTP/FTP client for Window
 `Porthole-portable.exe` is the same app without installing. Windows may warn that the publisher is unknown, because the
 app isn't signed.
 
-**Mac:** on the way; there's no download yet.
+**Mac** (macOS 12 or later): download the disk image from the
+[latest release](https://github.com/jordancole18/porthole/releases/latest), open it, and drag Porthole into Applications.
+Take `Porthole-Mac-Apple-silicon.dmg` for a Mac with an M-series chip, or `Porthole-Mac-Intel.dmg` for an older one
+(Apple menu > About This Mac says which). The app isn't signed with an Apple developer account, so the first time macOS says it can't
+check it. Choose **Done**, then go to System Settings > Privacy & Security, scroll down and click **Open Anyway**. When macOS
+asks whether Porthole may find devices on your network, allow it and click **Scan** again; without it, it can't scan or connect.
 
-It follows the light or dark setting in Windows
-unless you choose one under the gear on the home window.
+It follows the system's light or dark setting unless you choose one in the settings at the top right of the home window.
 
 ## Ways to connect
 
@@ -63,7 +67,7 @@ Use those only on a network you trust, through a VPN, or with SSH encryption tur
 Click **Not encrypted** in the session toolbar and turn on **Encrypt with SSH**, or turn on **Encrypt with SSH** when editing a saved connection. The other computer
 needs an SSH server: on a Mac, turn on **Remote Login** in System Settings > General > Sharing.
 
-- Porthole runs the OpenSSH client that comes with Windows, and opens no ports on this PC.
+- Porthole runs the OpenSSH client that comes with Windows and macOS, and opens no ports on your computer.
 - The first time, it shows the computer's key fingerprint and asks whether to trust it. If the key changes later, it warns
   you. To check a Mac's fingerprint, run `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on it.
 - SSH uses the same login as the screen unless you set another. SSH keys in your `.ssh` folder work if they have no passphrase.
@@ -74,7 +78,7 @@ needs an SSH server: on a Mac, turn on **Remote Login** in System Settings > Gen
 Files are always copied over SSH, so this needs Remote Login too, even when the session isn't encrypted.
 
 - **To send:** drop files or folders on the remote screen. They land on its desktop.
-- **To fetch:** click **Files**, then drag files out to a folder in Windows, or use **Save to Downloads**.
+- **To fetch:** click **Files**, then drag files out to a folder (Windows only), or use **Save to Downloads**.
 - Nothing is ever replaced; a copy with the same name gets a number.
 - macOS keeps Desktop, Documents and Downloads closed to SSH until you turn on **Allow full disk access for remote users**
   (the ⓘ next to Remote Login). Until then, dropped files go in a `Porthole` folder in your Mac home folder.
@@ -103,19 +107,37 @@ unlocked too, for anyone near it. **Keys > Type my password** does the same by h
 
 ## Copy and paste with a Mac
 
-Turn on **Clipboard** in the session toolbar. The left Alt key is the Mac's Command key, so Alt+C copies on the
+Turn on **Clipboard** in the session toolbar. On a Windows PC, the left Alt key is the Mac's Command key, so Alt+C copies on the
 Mac and Alt+V pastes there.
+
+## On a Mac
+
+The Mac app does the same as the Windows one, with these differences:
+
+- **Keys:** connected to another Mac, Command and Option are themselves. Connected to anything else, Command is the Windows
+  key. Shortcuts that macOS keeps, such as Command+Tab, are under **Keys**.
+- **Terminal:** Command+C and Command+V copy and paste, and Command with + or - changes the text size. Ctrl+C always interrupts.
+- **Files:** drop files in to send them. To fetch, use **Save to Downloads**, or right-click and choose **Save to**; dragging
+  them out isn't possible yet.
+- **Full screen:** move the mouse to the top for the toolbar.
+- Passwords are encrypted with a key in your Keychain. macOS may ask about it after an update.
 
 ## Limits
 
+On Windows:
+
+
 - The Windows key and Alt+Tab act on this PC; use **Keys** to send them to the remote one. F11 is also kept.
+
+On both:
+
 - No sound. The clipboard carries text only, and with servers other than Macs, only
   Western European characters.
 - The scan checks IPv4 ports 5900 to 5903, 22 and 21. Servers on other ports can be added by hand.
 
 ## Build and test
 
-Needs the .NET 8 SDK.
+Needs the .NET 8 SDK. The Windows app is in `src`, and the Mac app in `mac`, which shares everything but the windows.
 
     dotnet run --project tests            protocol, scanner and storage tests
     dotnet run --project tests -- window  input test on a real window
@@ -127,12 +149,15 @@ Needs the .NET 8 SDK.
     dotnet run --project tests -c Release -- bench   decoder speed
     dotnet run --project tests -- serve   pretend desktop on 127.0.0.1:5900, password "secret"
     dotnet run --project tests -- tour FOLDER   save a picture of every screen
+    dotnet run --project mac/uitests -- FOLDER   use the Mac app's windows and save pictures of them (works on Windows too)
+    dotnet run --project mac/tests        the protocol tests on a Mac; also takes ssh, terminal and ftp
+    packaging/mac/build.sh arm64 1.1.0 Porthole.dmg   the Mac disk image, on a Mac
     dotnet publish src -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none -o dist
 
-To publish a release, push a tag: `git tag v1.1.0`, then `git push origin v1.1.0`. GitHub runs the tests, builds the app and
-publishes it.
+To publish a release, push a tag: `git tag v1.1.0`, then `git push origin v1.1.0`. GitHub runs the tests, builds both apps and
+publishes them.
 
-Saved connections are in `%APPDATA%\Porthole\connections.json`. Set `PORTHOLE_DATA` to use another folder.
+Saved connections are in `%APPDATA%\Porthole\connections.json`, or `~/Library/Application Support/Porthole/connections.json` on a Mac. Set `PORTHOLE_DATA` to use another folder.
 
 ## Credits
 
