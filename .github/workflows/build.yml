@@ -31,7 +31,8 @@ jobs:
           suite=${{ matrix.suite }}
           times=1
           [ $suite = protocol ] && suite=
-          [ "$suite" = ftp ] && times=5   # it depends on timing, so once proves little
+          [ "$suite" = ftp ] && times=5   # these two depend on timing, so once proves little
+          [ -z "$suite" ] && times=3
           for i in $(seq $times); do tests/bin/Release/net8.0-windows/Porthole.Tests.exe $suite || exit 1; done
 
   windows:

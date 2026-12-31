@@ -78,7 +78,7 @@ public static class NetworkScanner
         var targets = Ports.SelectMany(port => hosts.Select(host => (host, port))).ToList();
         int done = 0;
         await Parallel.ForEachAsync(targets,
-            new ParallelOptions { MaxDegreeOfParallelism = 200, CancellationToken = cancel },
+            new ParallelOptions { MaxDegreeOfParallelism = 400, CancellationToken = cancel },
             async (t, token) =>
             {
                 if (await ProbeAsync(t.host, t.port, token) is var (protocol, type))
@@ -90,12 +90,12 @@ public static class NetworkScanner
     private static async Task<(string, ConnectionType)?> ProbeAsync(IPAddress host, int port, CancellationToken cancel)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel);
-        timeout.CancelAfter(1000);
+        timeout.CancelAfter(2000); // a computer on Wi-Fi that was dozing can take over a second
         try
         {
             using var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
             await socket.ConnectAsync(host, port, timeout.Token);
-            timeout.CancelAfter(2000);
+            timeout.CancelAfter(3000);
             var banner = new byte[12];
             using var stream = new NetworkStream(socket);
             await stream.ReadExactlyAsync(banner.AsMemory(0, 4), timeout.Token);
