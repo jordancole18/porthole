@@ -83,9 +83,11 @@ public static class UiTests
         var found = Get<ListBox>(home, "FoundList");
         // It scans as it opens, before the servers above exist; then again.
         await Until(() => Equals(Get<Button>(home, "Scan").Content, "Scan"));
+        await Pause(150); // the list has just grown, moving the button
         Click(home, Get<Button>(home, "Scan"));
         await Until(() => found.ItemCount == 1 && Equals(Get<Button>(home, "Scan").Content, "Scan"));
         await Snap(home, "home");
+        await Pause(150);
         Click(home, All<Button>(found).First());
         await Until(() => found.ItemCount == 0 && store.Items.Any(c => c.Host == "127.0.0.82"));
 
