@@ -1,0 +1,15 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Porthole.UI.Ask"
+        Title="Porthole" Width="430" SizeToContent="Height" CanResize="False" ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="22,16,22,20">
+    <TextBlock x:Name="Heading" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+    <TextBlock x:Name="Body" TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="19"/>
+    <Border x:Name="CodePanel" Classes="card" Padding="10,8" Margin="0,14,0,0" IsVisible="False">
+      <SelectableTextBlock x:Name="Code" TextWrapping="Wrap" FontFamily="Menlo,Consolas" FontSize="12.5"/>
+    </Border>
+    <TextBox x:Name="Input" Margin="0,14,0,0" IsVisible="False"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0" Spacing="8">
+      <Button x:Name="No" Content="Cancel" IsCancel="True" Click="No_Click"/>
+      <Button x:Name="Yes" Click="Yes_Click"/>
+    </StackPanel>
+  </StackPanel>
+</Window>

@@ -51,7 +51,7 @@ public sealed class TestFtpServer : IDisposable
         bool secure = false;
         string cwd = "/", rename = "";
         TcpListener? data = null;
-        string Full(string p) => Path.Combine(_root, (p.StartsWith('/') ? p : cwd.TrimEnd('/') + "/" + p).TrimStart('/').Replace('/', '\\'));
+        string Full(string p) => Path.Combine(_root, (p.StartsWith('/') ? p : cwd.TrimEnd('/') + "/" + p).TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
         void Say(string t) => s.Write(Encoding.UTF8.GetBytes(t + "\r\n"));
         void Send(Action<Stream> body)
         {

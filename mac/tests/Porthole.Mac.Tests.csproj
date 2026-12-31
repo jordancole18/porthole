@@ -10,6 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\..\src\Rfb\**\*.cs;..\..\src\Data\**\*.cs;..\Platform\**\*.cs" LinkBase="Shared" />
+    <Compile Remove="bin\**;obj\**" />
     <Compile Remove="..\..\src\Rfb\PseudoConsole.cs;..\..\src\Data\Secrets.cs" />
     <Compile Include="..\..\tests\Program.cs;..\..\tests\AppleTests.cs;..\..\tests\SshTests.cs;..\..\tests\FtpTests.cs;..\..\tests\TerminalTests.cs;..\..\tests\Bench.cs;..\..\tests\TestServer.cs;..\..\tests\TestSshServer.cs" LinkBase="Tests" />
   </ItemGroup>

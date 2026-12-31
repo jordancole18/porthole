@@ -1,0 +1,62 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Porthole.App" Name="Porthole" RequestedThemeVariant="Default">
+  <NativeMenu.Menu>
+    <NativeMenu>
+      <NativeMenuItem Header="About Porthole" Click="About_Click"/>
+      <NativeMenuItemSeparator/>
+      <NativeMenuItem Header="Your Computers" Gesture="Meta+Shift+H" Click="Home_Click"/>
+    </NativeMenu>
+  </NativeMenu.Menu>
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="Bg" Color="#1A1B1D"/><SolidColorBrush x:Key="Panel" Color="#232528"/>
+          <SolidColorBrush x:Key="Control" Color="#2B2E32"/><SolidColorBrush x:Key="Hover" Color="#34383D"/>
+          <SolidColorBrush x:Key="Line" Color="#3B3F45"/><SolidColorBrush x:Key="Field" Color="#121314"/>
+          <SolidColorBrush x:Key="FieldLine" Color="#666C74"/><SolidColorBrush x:Key="Text" Color="#EDEEF0"/>
+          <SolidColorBrush x:Key="Muted" Color="#A4AAB2"/><SolidColorBrush x:Key="Accent" Color="#E8B04A"/>
+          <SolidColorBrush x:Key="AccentHover" Color="#F3C266"/><SolidColorBrush x:Key="OnAccent" Color="#1E1603"/>
+          <SolidColorBrush x:Key="AccentSoft" Color="#3D3420"/><SolidColorBrush x:Key="AccentText" Color="#F3C871"/>
+          <SolidColorBrush x:Key="Good" Color="#55C08A"/><SolidColorBrush x:Key="Bad" Color="#F0857B"/><SolidColorBrush x:Key="OnBad" Color="#2A0A07"/>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="Bg" Color="#F5F6F7"/><SolidColorBrush x:Key="Panel" Color="#FFFFFF"/>
+          <SolidColorBrush x:Key="Control" Color="#FFFFFF"/><SolidColorBrush x:Key="Hover" Color="#E7EAED"/>
+          <SolidColorBrush x:Key="Line" Color="#D5D9DE"/><SolidColorBrush x:Key="Field" Color="#FFFFFF"/>
+          <SolidColorBrush x:Key="FieldLine" Color="#868D96"/><SolidColorBrush x:Key="Text" Color="#1B1D20"/>
+          <SolidColorBrush x:Key="Muted" Color="#59616A"/><SolidColorBrush x:Key="Accent" Color="#BD8000"/>
+          <SolidColorBrush x:Key="AccentHover" Color="#D0921A"/><SolidColorBrush x:Key="OnAccent" Color="#1E1603"/>
+          <SolidColorBrush x:Key="AccentSoft" Color="#F6E9CC"/><SolidColorBrush x:Key="AccentText" Color="#6E4900"/>
+          <SolidColorBrush x:Key="Good" Color="#1B7F50"/><SolidColorBrush x:Key="Bad" Color="#B3261E"/><SolidColorBrush x:Key="OnBad" Color="#FFFFFF"/>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <!-- Line icons, drawn on a 16 by 16 grid. -->
+      <StreamGeometry x:Key="IconScreen">M2,2.5 H14 V11 H2 Z M5.5,13.5 H10.5 M8,11 V13.5</StreamGeometry>
+      <StreamGeometry x:Key="IconTerminal">M1.5,2.5 H14.5 V13.5 H1.5 Z M4,6 L6.5,8.2 L4,10.4 M8.5,10.5 H12</StreamGeometry>
+      <StreamGeometry x:Key="IconFolder">M1.5,12.8 V3.2 H6 L7.6,5 H14.5 V12.8 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconFile">M3.5,1.5 H9.5 L12.5,4.5 V14.5 H3.5 Z M9.5,1.5 V4.5 H12.5</StreamGeometry>
+      <StreamGeometry x:Key="IconStar">M8,1.6 L9.95,5.75 L14.5,6.3 L11.15,9.4 L12,13.9 L8,11.7 L4,13.9 L4.85,9.4 L1.5,6.3 L6.05,5.75 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconPlus">M8,3 V13 M3,8 H13</StreamGeometry>
+      <StreamGeometry x:Key="IconMore">M3,8 H3.1 M8,8 H8.1 M13,8 H13.1</StreamGeometry>
+      <StreamGeometry x:Key="IconSettings">M1.5,4.5 H9 M13,4.5 H14.5 M9,4.5 A2,2 0 1 0 13,4.5 A2,2 0 1 0 9,4.5 M14.5,11.5 H7 M3,11.5 H1.5 M7,11.5 A2,2 0 1 0 3,11.5 A2,2 0 1 0 7,11.5</StreamGeometry>
+      <StreamGeometry x:Key="IconUp">M8,13.5 V2.5 M3.5,7 L8,2.5 L12.5,7</StreamGeometry>
+      <StreamGeometry x:Key="IconRefresh">M13.2,6 A5.6,5.6 0 1 0 13.6,8.6 M13.6,2.6 V6.2 H10</StreamGeometry>
+      <StreamGeometry x:Key="IconNewFolder">M1.5,12.8 V3.2 H6 L7.6,5 H14.5 V12.8 Z M8,6.9 V11.1 M5.9,9 H10.1</StreamGeometry>
+      <StreamGeometry x:Key="IconLock">M3,7 H13 V14 H3 Z M5,7 V4.8 A3,3 0 0 1 11,4.8 V7</StreamGeometry>
+      <StreamGeometry x:Key="IconUnlock">M3,7 H13 V14 H3 Z M5,7 V4.8 A3,3 0 0 1 10.8,3.8</StreamGeometry>
+      <StreamGeometry x:Key="IconClipboard">M5.5,3 H3 V14.5 H13 V3 H10.5 M5.5,1.5 H10.5 V4.5 H5.5 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconKeyboard">M1,4 H15 V12.5 H1 Z M3.6,6.6 H3.7 M6.5,6.6 H6.6 M9.4,6.6 H9.5 M12.3,6.6 H12.4 M4.8,10 H11.2</StreamGeometry>
+      <StreamGeometry x:Key="IconExpand">M9.5,2 H14 V6.5 M14,2 L9.2,6.8 M6.5,14 H2 V9.5 M2,14 L6.8,9.2</StreamGeometry>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Dark" Accent="#E8B04A" RegionColor="#1A1B1D"/>
+        <ColorPaletteResources x:Key="Light" Accent="#BD8000" RegionColor="#F5F6F7"/>
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="avares://Porthole/Theme.axaml"/>
+  </Application.Styles>
+</Application>

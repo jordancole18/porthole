@@ -1,0 +1,103 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Porthole.UI.MainWindow"
+        Title="Porthole" Width="780" Height="660" MinWidth="560" MinHeight="400" WindowStartupLocation="CenterScreen">
+  <Window.Resources>
+    <DataTemplate x:Key="Computer">
+      <DockPanel>
+        <Grid Width="38" Height="38" Margin="0,0,12,0">
+          <Border Background="{DynamicResource Hover}" CornerRadius="8"/>
+          <Path Classes="icon" Data="{StaticResource IconScreen}" HorizontalAlignment="Center"/>
+          <Ellipse Width="11" Height="11" Fill="{DynamicResource Good}" Stroke="{DynamicResource Bg}" StrokeThickness="2" Margin="0,0,-3,-3"
+                   HorizontalAlignment="Right" VerticalAlignment="Bottom" IsVisible="{Binding Online}"/>
+        </Grid>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+          <Button Classes="quiet" Click="Star_Click" ToolTip.Tip="Save this computer" AutomationProperties.Name="{Binding SaveLabel}" IsVisible="{Binding IsNew}">
+            <Path Classes="icon" Data="{StaticResource IconStar}"/>
+          </Button>
+          <ItemsControl ItemsSource="{Binding Ways}" Focusable="False">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Click="Way_Click" Margin="6,0,0,0" Padding="11,6" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Tip}">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <Path Classes="icon" Data="{Binding Icon}"/>
+                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Classes="quiet" Click="More_Click" ToolTip.Tip="Edit, remove, or add another way to connect" AutomationProperties.Name="{Binding MoreLabel}"
+                  IsVisible="{Binding IsSaved}" Margin="4,0,0,0">
+            <Path Classes="icon dots" Data="{StaticResource IconMore}"/>
+          </Button>
+        </StackPanel>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Text="{Binding Subtitle}" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+      </DockPanel>
+    </DataTemplate>
+  </Window.Resources>
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="24,16,24,2">
+      <Button x:Name="SettingsButton" DockPanel.Dock="Right" Classes="quiet" Margin="6,0,-8,0" ToolTip.Tip="Settings" AutomationProperties.Name="Settings">
+        <Path Classes="icon" Data="{StaticResource IconSettings}"/>
+        <Button.Flyout>
+          <Flyout Placement="BottomEdgeAlignedRight">
+            <StackPanel Width="290" Margin="6">
+              <TextBlock Text="Theme" Classes="heading"/>
+              <StackPanel x:Name="Themes">
+                <RadioButton Content="Match this Mac" Tag="" Click="Theme_Click"/>
+                <RadioButton Content="Light" Tag="light" Click="Theme_Click"/>
+                <RadioButton Content="Dark" Tag="dark" Click="Theme_Click"/>
+              </StackPanel>
+              <TextBlock Text="Network scan" Classes="heading" Margin="0,14,0,8"/>
+              <CheckBox x:Name="AutoScan" Content="Scan when Porthole opens" Click="AutoScan_Click"/>
+              <TextBlock Text="Networks to scan" Classes="label"/>
+              <TextBox x:Name="Range" AutomationProperties.Name="Networks to scan"/>
+              <TextBlock Text="Separate several with commas. Ranges like 192.168.1.10-50 work too." Classes="hint" Margin="0,6,0,0"/>
+            </StackPanel>
+          </Flyout>
+        </Button.Flyout>
+      </Button>
+      <Button x:Name="QuickConnect" DockPanel.Dock="Right" Classes="primary" Content="Connect" Padding="18,8"
+              Margin="8,0,0,0" Click="QuickConnect_Click" IsEnabled="False"/>
+      <TextBox x:Name="Address" Watermark="Connect to a name or address, like 192.168.1.20" KeyDown="Address_KeyDown" TextChanged="Address_TextChanged"
+               AutomationProperties.Name="Computer name or address"/>
+    </DockPanel>
+
+    <StackPanel x:Name="Types" DockPanel.Dock="Top" Orientation="Horizontal" Margin="24,6,24,4">
+      <RadioButton Classes="segment" Content="Screen" Tag="Vnc" IsChecked="True" Click="Type_Click" ToolTip.Tip="See and control its screen (VNC)"/>
+      <RadioButton Classes="segment" Content="Terminal" Tag="Ssh" Click="Type_Click" ToolTip.Tip="Command line, with its files alongside (SSH)"/>
+      <RadioButton Classes="segment" Content="Files" Tag="Sftp" Click="Type_Click" ToolTip.Tip="Copy files securely (SFTP)"/>
+      <RadioButton Classes="segment" Content="FTP" Tag="Ftp" Click="Type_Click" ToolTip.Tip="Copy files with an FTP server"/>
+    </StackPanel>
+
+    <ScrollViewer Padding="14,0,14,16">
+      <StackPanel>
+        <DockPanel Margin="10,12,0,4" MinHeight="32">
+          <Button DockPanel.Dock="Right" Classes="quiet" Click="Add_Click">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Classes="icon" Data="{StaticResource IconPlus}"/>
+              <TextBlock Text="Add" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <TextBlock Text="Your computers" Classes="heading"/>
+        </DockPanel>
+        <ListBox x:Name="SavedList" ItemTemplate="{StaticResource Computer}" AutomationProperties.Name="Your computers"
+                 DoubleTapped="List_DoubleTapped" KeyDown="List_KeyDown" ContextRequested="List_ContextRequested"/>
+        <TextBlock x:Name="SavedEmpty" Classes="hint" Margin="10,4,10,6"
+                   Text="Computers you save show up here. Click the star next to one below, or add one yourself."/>
+
+        <DockPanel Margin="10,24,0,4" MinHeight="32">
+          <Button x:Name="Scan" DockPanel.Dock="Right" Classes="quiet" Content="Scan" Click="Scan_Click"/>
+          <TextBlock Text="On your network" Classes="heading"/>
+        </DockPanel>
+        <ProgressBar x:Name="ScanProgress" Margin="10,0,8,6" Maximum="1" Opacity="0"/>
+        <ListBox x:Name="FoundList" ItemTemplate="{StaticResource Computer}" AutomationProperties.Name="Computers on your network"
+                 DoubleTapped="List_DoubleTapped" KeyDown="List_KeyDown"/>
+        <TextBlock x:Name="FoundEmpty" Classes="hint" Margin="10,0" Text="Scan to find computers you can connect to."/>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

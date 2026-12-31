@@ -56,6 +56,63 @@ jobs:
           failed=0
           for suite in "" ssh terminal ftp; do echo "== $suite"; mac/tests/bin/Release/net8.0/Porthole.Mac.Tests $suite || failed=1; done
           exit $failed
+      - name: Window tests
+        run: dotnet run --project mac/uitests -c Release -- "$RUNNER_TEMP/pictures"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures-${{ matrix.os }}
+          path: ${{ runner.temp }}/pictures
+
+  mac:
+    strategy:
+      matrix:
+        include:
+          - { os: macos-latest, arch: arm64, name: Apple-silicon }
+          - { os: macos-15-intel, arch: x64, name: Intel }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    name: mac ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Build
+        run: |
+          version=1.0.0
+          [[ $GITHUB_REF == refs/tags/v* ]] && version=${GITHUB_REF_NAME#v}
+          mkdir out
+          packaging/mac/build.sh ${{ matrix.arch }} "$version" "$PWD/out/Porthole-Mac-${{ matrix.name }}.dmg"
+          ls -l out
+      - name: Install and open
+        run: |
+          set -e
+          mkdir "$RUNNER_TEMP/pictures"
+          hdiutil attach out/*.dmg -mountpoint /Volumes/Porthole
+          ls -la /Volumes/Porthole
+          [ "$(readlink /Volumes/Porthole/Applications)" = /Applications ]
+          open /Volumes/Porthole
+          sleep 5
+          screencapture -x "$RUNNER_TEMP/pictures/disk-image.png" || true
+          cp -R /Volumes/Porthole/Porthole.app /Applications/
+          osascript -e 'tell application "Finder" to close every window' || true
+          hdiutil detach /Volumes/Porthole
+          codesign --verify --deep --strict /Applications/Porthole.app
+          open /Applications/Porthole.app
+          sleep 12
+          screencapture -x "$RUNNER_TEMP/pictures/app.png" || true
+          pgrep -x Porthole
+          pkill -x Porthole
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-mac-${{ matrix.name }}
+          path: out/*
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures-app-${{ matrix.name }}
+          path: ${{ runner.temp }}/pictures
 
   windows:
     runs-on: windows-latest
@@ -96,12 +153,12 @@ jobs:
           if (Test-Path "$dir\Porthole.exe") { throw 'Uninstalling left Porthole behind' }
       - uses: actions/upload-artifact@v4
         with:
-          name: windows
+          name: release-windows
           path: out/*
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [test, windows]
+    needs: [test, test-mac, windows, mac]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -111,6 +168,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: out
+          pattern: release-*
           merge-multiple: true
       - name: Publish
         env:

@@ -1,0 +1,134 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="using:Porthole.UI"
+        x:Class="Porthole.UI.SessionWindow" Width="1000" Height="680" MinWidth="480" MinHeight="320" WindowStartupLocation="CenterScreen">
+  <Window.Styles>
+    <Style Selector="StackPanel.bar > Button, StackPanel.bar > ToggleButton">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Margin" Value="0,0,2,0"/>
+    </Style>
+  </Window.Styles>
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border x:Name="Toolbar" Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="8,5" VerticalAlignment="Top" ZIndex="1">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Classes="bar">
+          <ToggleButton x:Name="ClipboardToggle" Classes="quiet" Click="Clipboard_Click" AutomationProperties.Name="Share clipboard"
+                        ToolTip.Tip="Share the clipboard, so you can copy text on one computer and paste it on the other">
+            <StackPanel Orientation="Horizontal">
+              <Path Classes="icon" Data="{StaticResource IconClipboard}"/>
+              <TextBlock x:Name="ClipboardCaption" Text="Clipboard" Classes="caption"/>
+            </StackPanel>
+          </ToggleButton>
+          <Button Classes="quiet" Click="Files_Click" AutomationProperties.Name="Files"
+                  ToolTip.Tip="Browse and copy files. You can also drop files on the picture to send them.">
+            <StackPanel Orientation="Horizontal">
+              <Path Classes="icon" Data="{StaticResource IconFolder}"/>
+              <TextBlock x:Name="FilesCaption" Text="Files" Classes="caption"/>
+            </StackPanel>
+          </Button>
+          <Button x:Name="SendKeys" Classes="quiet" AutomationProperties.Name="Send keys" ToolTip.Tip="Send keys that this Mac would otherwise keep">
+            <Button.Flyout>
+              <MenuFlyout>
+                <MenuItem Header="Command+Tab" Tag="CmdTab" Click="Combo_Click"/>
+                <MenuItem Header="Command+Space" Tag="CmdSpace" Click="Combo_Click"/>
+                <MenuItem Header="Command+Q" Tag="CmdQ" Click="Combo_Click"/>
+                <Separator/>
+                <MenuItem Header="Ctrl+Alt+Del" Tag="CAD" Click="Combo_Click"/>
+                <MenuItem Header="Windows key" Tag="Win" Click="Combo_Click"/>
+                <MenuItem Header="Alt+Tab" Tag="AltTab" Click="Combo_Click"/>
+                <MenuItem x:Name="TypePassword" Header="Type my password" Click="TypePassword_Click" ToolTip.Tip="For the lock screen: click its password box first"/>
+              </MenuFlyout>
+            </Button.Flyout>
+            <StackPanel Orientation="Horizontal">
+              <Path Classes="icon" Data="{StaticResource IconKeyboard}"/>
+              <TextBlock x:Name="KeysCaption" Text="Keys" Classes="caption"/>
+            </StackPanel>
+          </Button>
+          <Button x:Name="ViewButton" Classes="quiet" AutomationProperties.Name="Picture settings" ToolTip.Tip="Picture settings">
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedLeft" Opening="View_Opening">
+                <StackPanel Width="310" Margin="6">
+                  <CheckBox x:Name="Fit" Click="Fit_Click" Focusable="False">
+                    <StackPanel>
+                      <TextBlock Text="Fit to window"/>
+                      <TextBlock Text="Off shows the screen at its actual size." Classes="hint"/>
+                    </StackPanel>
+                  </CheckBox>
+                  <CheckBox x:Name="Faster" Click="Faster_Click" Focusable="False" Margin="0,12,0,0">
+                    <StackPanel>
+                      <TextBlock Text="Faster"/>
+                      <TextBlock Text="Fewer colours and less than half the data. A Mac reconnects to change this." Classes="hint"/>
+                    </StackPanel>
+                  </CheckBox>
+                  <StackPanel x:Name="ResolutionPanel" IsVisible="False">
+                    <TextBlock Text="Resolution" Margin="0,16,0,0"/>
+                    <TextBlock Text="Lower is smoother on a slow network, with softer text." Classes="hint" Margin="0,0,0,4"/>
+                    <StackPanel x:Name="Resolutions"/>
+                  </StackPanel>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+            <StackPanel Orientation="Horizontal">
+              <Path Classes="icon" Data="{StaticResource IconScreen}"/>
+              <TextBlock x:Name="ViewCaption" Text="Picture" Classes="caption"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Classes="bar">
+          <Button x:Name="Security" Classes="quiet" AutomationProperties.Name="Encryption" Opacity="0">
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight">
+                <StackPanel Width="320" Margin="6">
+                  <TextBlock x:Name="SecurityTitle" Classes="heading"/>
+                  <TextBlock x:Name="SecurityDetail" Classes="hint" Margin="0,4,0,12"/>
+                  <CheckBox x:Name="Encrypt" Content="Encrypt with SSH" Click="Encrypt_Click" Focusable="False"/>
+                  <TextBlock Classes="hint" Margin="0,8,0,0"
+                             Text="Reconnects to change this. On a Mac, first turn on Remote Login in System Settings > General > Sharing."/>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+            <StackPanel Orientation="Horizontal">
+              <Path x:Name="SecurityIcon" Classes="icon"/>
+              <TextBlock x:Name="SecurityText" Classes="caption"/>
+            </StackPanel>
+          </Button>
+          <Button x:Name="SaveConnection" Classes="quiet" Click="Save_Click" AutomationProperties.Name="Save this computer" ToolTip.Tip="Save this computer">
+            <Path Classes="icon" Data="{StaticResource IconStar}"/>
+          </Button>
+          <Button Classes="quiet" Click="FullScreen_Click" AutomationProperties.Name="Full screen" ToolTip.Tip="Full screen">
+            <Path Classes="icon" Data="{StaticResource IconExpand}"/>
+          </Button>
+        </StackPanel>
+        <TextBlock x:Name="Status" Foreground="{DynamicResource Muted}" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis" Margin="12,0,8,0"/>
+      </DockPanel>
+    </Border>
+
+    <Grid x:Name="Screen" Grid.Row="1" Background="#0D0E0F" DragDrop.AllowDrop="True">
+      <Border x:Name="Surface" Focusable="True" Background="Transparent" AutomationProperties.Name="Remote screen">
+        <ScrollViewer x:Name="Scroller" Focusable="False">
+          <Image x:Name="Picture" RenderOptions.BitmapInterpolationMode="MediumQuality"/>
+        </ScrollViewer>
+      </Border>
+      <Border x:Name="DropHint" BorderBrush="{DynamicResource Accent}" BorderThickness="3" IsVisible="False" IsHitTestVisible="False">
+        <Border Classes="card" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <TextBlock Text="Drop to copy to the remote desktop" FontSize="15" FontWeight="SemiBold"/>
+        </Border>
+      </Border>
+      <Border x:Name="FullScreenHint" Classes="card" Margin="0,16" Padding="16,10" HorizontalAlignment="Center" VerticalAlignment="Top" IsVisible="False" IsHitTestVisible="False">
+        <TextBlock Text="Move the mouse to the top for the toolbar and to leave full screen"/>
+      </Border>
+      <Border x:Name="Overlay" Background="{DynamicResource Bg}">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="400" Margin="20">
+          <TextBlock x:Name="OverlayTitle" TextWrapping="Wrap" TextAlignment="Center" FontSize="17" FontWeight="SemiBold"/>
+          <TextBlock x:Name="OverlayText" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" TextAlignment="Center" LineHeight="19" Margin="0,8,0,0"/>
+          <ProgressBar x:Name="Working" IsIndeterminate="True" Width="160" Margin="0,18,0,0"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,22,0,0" Spacing="8">
+            <Button x:Name="Reconnect" Content="Try again" Classes="primary" Click="Reconnect_Click"/>
+            <Button x:Name="EditDetails" Content="Edit details" Click="EditDetails_Click"/>
+            <Button x:Name="CloseSession" Content="Cancel" Click="CloseSession_Click"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+    <ui:TransferBar x:Name="Bar" Grid.Row="2"/>
+  </Grid>
+</Window>

@@ -1,0 +1,4 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="using:Porthole.UI"
+        x:Class="Porthole.UI.FilesWindow" Width="640" Height="600" MinWidth="420" MinHeight="300">
+  <ui:FilesPanel x:Name="Panel"/>
+</Window>

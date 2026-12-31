@@ -2,6 +2,7 @@
   <!-- The Mac app. It shares everything under src/Rfb and src/Data with the Windows one and has its own windows.
        It also runs on Windows, which is handy for working on it, but only the Mac version is released. -->
   <PropertyGroup>
+    <NoWarn Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(NoWarn);CA1416</NoWarn>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
@@ -22,7 +23,7 @@
     <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.24" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" Condition="$(OnWindows)" />
     <Compile Include="..\src\Rfb\**\*.cs;..\src\Data\**\*.cs" LinkBase="Shared" />
-    <Compile Remove="tests\**" />
+    <Compile Remove="tests\**;uitests\**;bin\**;obj\**" />
   </ItemGroup>
   <ItemGroup Condition="$(OnWindows)"><Compile Remove="Platform\**" /></ItemGroup>
   <ItemGroup Condition="!$(OnWindows)"><Compile Remove="..\src\Rfb\PseudoConsole.cs;..\src\Data\Secrets.cs" /></ItemGroup>

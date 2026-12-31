@@ -1,0 +1,74 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Porthole.UI.EditWindow"
+        Title="Connection" Width="430" SizeToContent="Height" CanResize="False" ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="22,8,22,20">
+    <StackPanel x:Name="Types" Orientation="Horizontal" Margin="-4,6,0,0">
+      <RadioButton Classes="segment" Content="Screen" Tag="Vnc" Click="Type_Click"/>
+      <RadioButton Classes="segment" Content="Terminal" Tag="Ssh" Click="Type_Click"/>
+      <RadioButton Classes="segment" Content="Files" Tag="Sftp" Click="Type_Click"/>
+      <RadioButton Classes="segment" Content="FTP" Tag="Ftp" Click="Type_Click"/>
+    </StackPanel>
+    <TextBlock x:Name="TypeNote" Classes="hint" Margin="0,6,0,0"/>
+    <TextBlock Text="Address" Classes="label"/>
+    <TextBox x:Name="AddressBox" AutomationProperties.Name="Address"/>
+    <TextBlock Text="Name (optional)" Classes="label"/>
+    <TextBox x:Name="NameBox" AutomationProperties.Name="Name"/>
+    <Grid ColumnDefinitions="*,12,*">
+      <StackPanel>
+        <TextBlock Text="Username" Classes="label"/>
+        <TextBox x:Name="UsernameBox" AutomationProperties.Name="Username"/>
+      </StackPanel>
+      <StackPanel Grid.Column="2">
+        <TextBlock Text="Password" Classes="label"/>
+        <TextBox x:Name="PasswordBox" PasswordChar="•" AutomationProperties.Name="Password"/>
+      </StackPanel>
+    </Grid>
+    <TextBlock x:Name="LoginNote" Classes="hint" Margin="0,6,0,0"/>
+    <StackPanel x:Name="KeyPanel">
+      <TextBlock Text="Private key file (optional)" Classes="label"/>
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="Browse" Margin="8,0,0,0" Click="Browse_Click"/>
+        <TextBox x:Name="KeyBox" AutomationProperties.Name="Private key file"/>
+      </DockPanel>
+      <TextBlock Text="Keys in your .ssh folder are tried anyway." Classes="hint" Margin="0,6,0,0"/>
+    </StackPanel>
+    <Border x:Name="ScreenPanel" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Margin="0,20,0,0" Padding="0,14,0,0">
+      <StackPanel Spacing="10">
+        <CheckBox x:Name="ClipboardBox" Content="Share clipboard"/>
+        <CheckBox x:Name="ViewOnlyBox" Content="View only, without mouse or keyboard"/>
+        <CheckBox x:Name="UnlockBox">
+          <StackPanel>
+            <TextBlock Text="Unlock a locked Mac"/>
+            <TextBlock Text="Types the saved password when you connect. Needs Remote Login." Classes="hint"/>
+          </StackPanel>
+        </CheckBox>
+        <CheckBox x:Name="SshBox">
+          <StackPanel>
+            <TextBlock Text="Encrypt with SSH"/>
+            <TextBlock Text="A Mac needs Remote Login turned on." Classes="hint"/>
+          </StackPanel>
+        </CheckBox>
+        <StackPanel IsVisible="{Binding #SshBox.IsChecked}" Margin="0,-8,0,0">
+          <Grid ColumnDefinitions="*,12,*,12,64">
+            <StackPanel>
+              <TextBlock Text="SSH username" Classes="label"/>
+              <TextBox x:Name="SshUsernameBox" AutomationProperties.Name="SSH username"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Text="SSH password" Classes="label"/>
+              <TextBox x:Name="SshPasswordBox" PasswordChar="•" AutomationProperties.Name="SSH password"/>
+            </StackPanel>
+            <StackPanel Grid.Column="4">
+              <TextBlock Text="Port" Classes="label"/>
+              <TextBox x:Name="SshPortBox" AutomationProperties.Name="SSH port"/>
+            </StackPanel>
+          </Grid>
+          <TextBlock Text="Leave the username and password empty if they're the same as above." Classes="hint" Margin="0,6,0,0"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0" Spacing="8">
+      <Button Content="Cancel" IsCancel="True" Click="Cancel_Click"/>
+      <Button Content="Save" IsDefault="True" Classes="primary" Click="Save_Click"/>
+    </StackPanel>
+  </StackPanel>
+</Window>

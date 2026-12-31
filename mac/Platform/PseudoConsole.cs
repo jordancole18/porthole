@@ -33,7 +33,7 @@ public sealed unsafe class PseudoConsole : IDisposable
         IntPtr actions = 0, attributes = 0;
         posix_spawn_file_actions_init(ref actions);
         posix_spawnattr_init(ref attributes);
-        string?[] argv = [program, .. args, null], envp = [.. all.Select(e => $"{e.Key}={e.Value}"), null];
+        IntPtr[] argv = Strings([program, .. args]), envp = Strings(all.Select(e => $"{e.Key}={e.Value}"));
         int result;
         try
         {
@@ -50,6 +50,7 @@ public sealed unsafe class PseudoConsole : IDisposable
             posix_spawn_file_actions_destroy(ref actions);
             posix_spawnattr_destroy(ref attributes);
             close(inside);
+            foreach (IntPtr s in argv.Concat(envp)) Marshal.FreeCoTaskMem(s);
         }
         if (result != 0) { close(_terminal); throw new Win32Exception(result); }
 
@@ -57,6 +58,9 @@ public sealed unsafe class PseudoConsole : IDisposable
         _reader.Start();
         new Thread(WaitLoop) { IsBackground = true }.Start();
     }
+
+    /// <summary>A list of C strings with the null at the end that C expects.</summary>
+    private static IntPtr[] Strings(IEnumerable<string> all) => [.. all.Select(Marshal.StringToCoTaskMemUTF8), 0];
 
     /// <summary>Starts passing on output, beginning with what has already arrived. Both are called on other threads.</summary>
     public void Attach(Action<byte[]> receive, Action<int> exited)
@@ -175,9 +179,7 @@ public sealed unsafe class PseudoConsole : IDisposable
     [DllImport(C)] private static extern int kill(int pid, int signal);
     [DllImport(C, SetLastError = true)] private static extern int waitpid(int pid, out int status, int options);
     [DllImport(C, SetLastError = true)] private static extern int waitid(int type, int id, byte* info, int options);
-    [DllImport(C)] private static extern int posix_spawn(out int pid, [MarshalAs(UnmanagedType.LPUTF8Str)] string path, ref IntPtr actions, ref IntPtr attributes,
-        [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.LPUTF8Str)] string?[] argv,
-        [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.LPUTF8Str)] string?[] envp);
+    [DllImport(C)] private static extern int posix_spawn(out int pid, [MarshalAs(UnmanagedType.LPUTF8Str)] string path, ref IntPtr actions, ref IntPtr attributes, IntPtr[] argv, IntPtr[] envp);
     [DllImport(C)] private static extern int posix_spawn_file_actions_init(ref IntPtr actions);
     [DllImport(C)] private static extern int posix_spawn_file_actions_destroy(ref IntPtr actions);
     [DllImport(C)] private static extern int posix_spawn_file_actions_adddup2(ref IntPtr actions, int from, int to);

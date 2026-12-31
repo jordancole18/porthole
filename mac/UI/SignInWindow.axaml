@@ -1,0 +1,26 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Porthole.UI.SignInWindow"
+        Title="Sign in" Width="390" SizeToContent="Height" CanResize="False" ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="22,16,22,20">
+    <TextBlock x:Name="Heading" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+    <Border x:Name="ProblemPanel" BorderBrush="{DynamicResource Bad}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,12,0,0" IsVisible="False">
+      <TextBlock x:Name="Problem" Foreground="{DynamicResource Bad}" TextWrapping="Wrap"/>
+    </Border>
+    <TextBlock x:Name="Note" Classes="hint" Margin="0,8,0,0" IsVisible="False"/>
+    <StackPanel x:Name="UsernamePanel">
+      <TextBlock Text="Username" Classes="label"/>
+      <TextBox x:Name="UsernameBox" AutomationProperties.Name="Username"/>
+    </StackPanel>
+    <TextBlock Text="Password" Classes="label"/>
+    <TextBox x:Name="PasswordBox" PasswordChar="•" AutomationProperties.Name="Password"/>
+    <CheckBox x:Name="RememberBox" IsChecked="True" Margin="0,16,0,0">
+      <StackPanel>
+        <TextBlock Text="Sign in automatically next time"/>
+        <TextBlock Text="Saved encrypted, with the key in your Mac's Keychain." Classes="hint"/>
+      </StackPanel>
+    </CheckBox>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0" Spacing="8">
+      <Button Content="Cancel" IsCancel="True" Click="Cancel_Click"/>
+      <Button Content="Sign in" IsDefault="True" Classes="primary" Click="SignIn_Click"/>
+    </StackPanel>
+  </StackPanel>
+</Window>
