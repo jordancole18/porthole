@@ -1,0 +1,44 @@
+<UserControl x:Class="Porthole.UI.FilesPanel"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:Porthole.UI"
+        AllowDrop="True" DragOver="OnDragOverFiles" Drop="OnDropFiles">
+  <DockPanel>
+    <ui:TransferBar x:Name="Bar" DockPanel.Dock="Bottom"/>
+    <DockPanel x:Name="Body" Margin="14">
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+        <Button x:Name="Up" DockPanel.Dock="Left" Style="{StaticResource Quiet}" ToolTip="Up a folder" AutomationProperties.Name="Up a folder" Click="Up_Click">
+          <TextBlock Text="&#xE74A;" Style="{StaticResource Icon}"/>
+        </Button>
+        <Button x:Name="Refresh" DockPanel.Dock="Right" Style="{StaticResource Quiet}" ToolTip="Refresh" AutomationProperties.Name="Refresh" Click="Refresh_Click">
+          <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}"/>
+        </Button>
+        <Button x:Name="NewFolder" DockPanel.Dock="Right" Style="{StaticResource Quiet}" ToolTip="New folder" AutomationProperties.Name="New folder" Click="NewFolder_Click">
+          <TextBlock Text="&#xE8F4;" Style="{StaticResource Icon}"/>
+        </Button>
+        <TextBox x:Name="FolderBox" Margin="8,0" KeyDown="FolderBox_KeyDown" AutomationProperties.Name="Remote folder"/>
+      </DockPanel>
+      <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+        <Button x:Name="Save" DockPanel.Dock="Right" Content="Save to Downloads" IsEnabled="False" Click="Save_Click"/>
+        <TextBlock x:Name="Tip" Text="Drag files out to copy them here, or drop files in to send them." Foreground="{DynamicResource Muted}"
+                   TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
+      </DockPanel>
+      <Grid>
+        <ListBox x:Name="Files" SelectionMode="Extended" AutomationProperties.Name="Remote files"
+                 SelectionChanged="Files_SelectionChanged" MouseDoubleClick="Files_DoubleClick" KeyDown="Files_KeyDown" MouseRightButtonUp="Files_RightClick"
+                 PreviewMouseLeftButtonDown="Files_MouseDown" PreviewMouseMove="Files_MouseMove" PreviewMouseLeftButtonUp="Files_MouseUp">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <DockPanel ToolTip="{Binding Tip}">
+                <TextBlock Text="{Binding Icon}" Style="{StaticResource Icon}" Foreground="{DynamicResource Muted}" Width="28"/>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Details}" Foreground="{DynamicResource Muted}" FontSize="12.5" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding File.Name}" TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
+              </DockPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock x:Name="Note" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="4,8" IsHitTestVisible="False"/>
+      </Grid>
+    </DockPanel>
+  </DockPanel>
+</UserControl>
