@@ -236,7 +236,7 @@ public static class Program
             NetworkScanner.ScanAsync(NetworkScanner.ParseRanges("127.0.0.70-90"), found, progress, default).Wait();
             web.Stop();
             Equal("127.0.0.77:5901 VNC,127.0.0.78:5900 macOS Screen Sharing",
-                string.Join(",", found.Items.OrderBy(f => f.Address).Select(f => $"{f.Address}:{f.Port} {f.Protocol}")));
+                string.Join(",", found.Items.Where(f => f.Type == ConnectionType.Vnc) /* this PC may run SSH itself */.OrderBy(f => f.Address).Select(f => $"{f.Address}:{f.Port} {f.Protocol}")));
             Equal(1.0, progress.Items.Max());
         });
         Test("Scan can be stopped", () =>

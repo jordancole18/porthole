@@ -126,7 +126,7 @@ public sealed class Ftp : IRemoteFiles
                         sent(n);
                     }
                     cancel.ThrowIfCancellationRequested();
-                    if (data is SslStream tls) tls.ShutdownAsync().GetAwaiter().GetResult(); // or the server may call it cut short
+                    c.EndUpload(data);
                 }
                 return c.Finish();
             });
@@ -194,6 +194,7 @@ public sealed class Ftp : IRemoteFiles
         private int _at, _end;
         private bool _tls, _mlsd;
         private string _certificate = "";
+        private TcpClient? _data;
 
         public void Open()
         {
@@ -360,11 +361,30 @@ public sealed class Ftp : IRemoteFiles
                     catch (OperationCanceledException) { throw new IOException("The FTP server's data connection didn't answer. A firewall may be blocking it."); }
                 r = Send(command);
                 if (r.Code is not (125 or 150)) throw Refused(r);
+                _data = tcp;
                 Stream data = tcp.GetStream();
                 data.ReadTimeout = data.WriteTimeout = 30000;
                 return _tls ? Secure(data, _certificate) : data;
             }
             catch { tcp.Dispose(); throw; }
+        }
+
+        /// <summary>
+        /// Says that the upload is complete and waits for the server to hang up. Just closing isn't enough
+        /// with TLS: if anything the server sent is still unread, Windows resets the connection and the
+        /// server loses whatever it hadn't read yet.
+        /// </summary>
+        public void EndUpload(Stream data)
+        {
+            if (data is not SslStream tls) return;
+            tls.ShutdownAsync().GetAwaiter().GetResult();
+            try
+            {
+                _data!.Client.Shutdown(SocketShutdown.Send);
+                var rest = new byte[4096];
+                while (tls.Read(rest) > 0) { }
+            }
+            catch (Exception e) when (e is IOException or SocketException) { } // the server's reply says how it went
         }
 
         public string Finish()

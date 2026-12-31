@@ -1,6 +1,6 @@
 # Porthole
 
-A small remote desktop viewer (VNC), SSH terminal and SFTP/FTP client for Windows. Free, no accounts, no packages to install.
+A small remote desktop viewer (VNC), SSH terminal and SFTP/FTP client for Windows and Mac. Free, no accounts, no packages to install.
 
 - Save connections and sign in automatically, with passwords encrypted for your Windows account
 - One entry per computer, with a button for each way to connect: Screen, Terminal, Files, FTP
@@ -16,11 +16,12 @@ A small remote desktop viewer (VNC), SSH terminal and SFTP/FTP client for Window
 
 ## Get it
 
-Download `Porthole.exe` from the [latest release](https://github.com/jordancole18/porthole/releases/latest) and open it. There's
-nothing to install. It needs 64-bit Windows 10 (1809 or later) or 11. If you have the .NET 8 Desktop Runtime,
-`Porthole-needs-dotnet8.exe` is the same app in a much smaller file.
+**Windows** (64-bit Windows 10 1809 or later, or 11): download `Porthole-Setup.exe` from the
+[latest release](https://github.com/jordancole18/porthole/releases/latest) and open it. It needs no administrator rights.
+`Porthole-portable.exe` is the same app without installing. Windows may warn that the publisher is unknown, because the
+app isn't signed.
 
-Windows may warn that the publisher is unknown, because the app isn't signed.
+**Mac:** on the way; there's no download yet.
 
 It follows the light or dark setting in Windows
 unless you choose one under the gear on the home window.

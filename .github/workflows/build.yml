@@ -1,6 +1,6 @@
 name: Build
 
-# Every push is built and tested. Pushing a tag such as v1.2.0 also publishes a release.
+# Every push is built, tested and packaged. Pushing a tag such as v1.2.0 also publishes a release.
 on:
   push:
     branches: [main]
@@ -17,48 +17,81 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: ['', ssh, files, terminal, ftp]
-    name: test ${{ matrix.suite || 'protocol' }}
+        suite: [protocol, ssh, files, terminal, ftp]
+    name: test ${{ matrix.suite }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
       - run: dotnet build tests -c Release
-      - run: tests/bin/Release/net8.0-windows/Porthole.Tests.exe ${{ matrix.suite }}
+      - name: Test
+        shell: bash
+        run: |
+          suite=${{ matrix.suite }}
+          times=1
+          [ $suite = protocol ] && suite=
+          [ "$suite" = ftp ] && times=5   # it depends on timing, so once proves little
+          for i in $(seq $times); do tests/bin/Release/net8.0-windows/Porthole.Tests.exe $suite || exit 1; done
 
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: test
+  windows:
     runs-on: windows-latest
     timeout-minutes: 15
-    permissions:
-      contents: write
-    defaults:
-      run:
-        shell: bash
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
       - name: Build
+        shell: bash
         run: |
-          options="-c Release -r win-x64 -p:PublishSingleFile=true -p:DebugType=none -p:Version=${GITHUB_REF_NAME#v}"
+          version=1.0.0
+          [[ $GITHUB_REF == refs/tags/v* ]] && version=${GITHUB_REF_NAME#v}
+          options="-c Release -r win-x64 -p:PublishSingleFile=true -p:DebugType=none -p:Version=$version"
+          # The installer compresses better by itself, so it gets an uncompressed copy.
+          dotnet publish src $options --self-contained true -p:IncludeNativeLibrariesForSelfExtract=true -o plain
           dotnet publish src $options --self-contained true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o full
-          dotnet publish src $options --self-contained false -o small
-          mkdir out
-          mv full/Porthole.exe out/Porthole.exe
-          mv small/Porthole.exe out/Porthole-needs-dotnet8.exe
-          cd out && sha256sum *.exe | sed 's/ \*/  /' > SHA256SUMS.txt && cat SHA256SUMS.txt
+          mkdir -p out
+          cp full/Porthole.exe out/Porthole-portable.exe
+          MSYS_NO_PATHCONV=1 "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" /Qp "/DVersion=$version" "/DExe=$(cygpath -w "$PWD/plain/Porthole.exe")" packaging/windows.iss
+          ls -l out
+      - name: Install, open and uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:PORTHOLE_DATA = "$env:RUNNER_TEMP\data"
+          $p = Start-Process out\Porthole-Setup.exe '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER' -Wait -PassThru
+          if ($p.ExitCode) { throw "Setup failed: $($p.ExitCode)" }
+          $dir = "$env:LOCALAPPDATA\Programs\Porthole"
+          if (-not (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Porthole.lnk")) { throw 'No Start menu entry' }
+          $app = Start-Process "$dir\Porthole.exe" -PassThru
+          Start-Sleep 10
+          if ($app.HasExited) { throw "Porthole closed by itself: $($app.ExitCode)" }
+          Stop-Process $app; $app.WaitForExit()
+          Start-Process "$dir\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES' -Wait
+          Start-Sleep 3
+          if (Test-Path "$dir\Porthole.exe") { throw 'Uninstalling left Porthole behind' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: out/*
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cat > notes.md <<'EOF'
-          **Porthole.exe** runs on 64-bit Windows 10 (1809 or later) and 11 with nothing else to install.
-          **Porthole-needs-dotnet8.exe** is the same app in under 1 MB, for PCs that have the .NET 8 Desktop Runtime.
-
-          Windows may warn that the publisher is unknown, because the app isn't signed. Choose **More info > Run anyway** if you trust it. `SHA256SUMS.txt` lets you check a download.
-          EOF
-          gh release create "$GITHUB_REF_NAME" out/* --verify-tag --title "Porthole ${GITHUB_REF_NAME#v}" --notes-file notes.md --generate-notes
+          (cd out && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" out/* --verify-tag --title "Porthole ${GITHUB_REF_NAME#v}" --notes-file packaging/release-notes.md --generate-notes

@@ -113,7 +113,7 @@ public sealed class TestFtpServer : IDisposable
                         if (!File.Exists(Full(arg))) { Say("550 No such file"); break; }
                         Send(d => { using var f = File.OpenRead(Full(arg)); f.CopyTo(d); });
                         break;
-                    case "STOR": Send(d => { using var f = File.Create(Full(arg)); d.CopyTo(f); }); break;
+                    case "STOR": Send(d => { Thread.Sleep(150); using var f = File.Create(Full(arg)); d.CopyTo(f); }); break;
                     case "MKD": if (Directory.Exists(Full(arg))) Say("550 exists"); else { Directory.CreateDirectory(Full(arg)); Say("257 made"); } break;
                     case "DELE": File.Delete(Full(arg)); Say("250 gone"); break;
                     case "RMD": Directory.Delete(Full(arg)); Say("250 gone"); break;
